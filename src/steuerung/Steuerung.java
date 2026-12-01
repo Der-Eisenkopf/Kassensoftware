@@ -14,7 +14,6 @@ import java.util.Properties;
 import fachkonzept.Transaktion;
 import fachkonzept.Waage;
 import fachkonzept.Geldschublade;
-import fachkonzept.Produkt;
 import datenspeicherung.db.ProduktSpeicher;
 
 
@@ -26,7 +25,7 @@ public class Steuerung {
 	private ProduktSpeicher derProduktSpeicher;
 	private final Geldschublade geldschublade;
 	private static final String WAAGE_PFAD = "/uc3/getlifeweight";
-	private final Waage waage; //
+	private final Waage waage;
 	
 	public Steuerung() throws IOException
 	{
@@ -107,8 +106,8 @@ public class Steuerung {
 		}
 	}
 		
-	public void buchePosition(String pEAN) throws SQLException {
-		dieTransaktion.buchePosition(derProduktSpeicher.laden(pEAN));
+	public int buchePosition(String pEAN) throws SQLException {
+		return dieTransaktion.buchePosition(derProduktSpeicher.laden(pEAN));
 	}
 	
 	public void storniereGebuchtePosition(int pIndex) {
@@ -158,7 +157,12 @@ public class Steuerung {
 		dieTransaktion.setzeZurueck();
 	}
 	
-	public void schliesseTransaktionAb() {
+	public void schliesseTransaktionAb() 
+	{
+		if (!dieTransaktion.genugGezahlt()) 
+		{
+			throw new IllegalStateException("Nur noch " + ermittleRueckgeldAlsStringOhneMinus() + " fällig.");
+		}
 		dieTransaktion.schliesseAb();
 	}
     
@@ -197,25 +201,15 @@ public class Steuerung {
 		return dieTransaktion.ermittleGroesse();
 	}
 
-	public boolean istGewichtsartikel(String pEAN) throws SQLException 
-	{
-	    String einheit = derProduktSpeicher.laden(pEAN).getBasiseinheit();
-	    return einheit != null && einheit.trim().equalsIgnoreCase("kg");
-	}
-	
-	public boolean istGewichtsposition(int pIndex) 
-	{
-	    String einheit = dieTransaktion.ermittleGebuchteEinheit(pIndex);
-	    return einheit != null && einheit.trim().equalsIgnoreCase("kg");
-	}
-
 	public BigDecimal leseGewicht() throws IOException, InterruptedException 
 	{
-	    double kg = waage.getGewicht();
 	    if (waage == null)
 	    {
-	    	throw new IllegalStateException("Keine Waage eingerichtet (waage.adresse in " + KASSEN_KONFIG + " fehlt).");
+	    	throw new IllegalStateException("Keine Waage eingerichtet (IP-Adresse in " + KASSEN_KONFIG + " fehlt).");
 	    }
+	    
+	    double kg = waage.getGewicht();
+	    
 	    if (kg <= 0) 
 	    {
 	        throw new IllegalStateException("Kein Gewicht auf der Waage.");
@@ -223,24 +217,24 @@ public class Steuerung {
 	    return BigDecimal.valueOf(kg).setScale(3, RoundingMode.HALF_UP);
 	}
 
-	public int buchePositionMitGewicht(String pEAN, BigDecimal pKg) throws SQLException 
+	public boolean istGewichtsartikel(String pEAN) throws SQLException
 	{
-	    Produkt produkt = derProduktSpeicher.laden(pEAN);
+		return derProduktSpeicher.laden(pEAN).istGewichtsartikel();
+	}
 
-	    for (int i = 0; i < dieTransaktion.ermittleGroesse(); i++) 
-	    {
-	        if (produkt.getEAN().equals(dieTransaktion.ermittleGebuchteProduktnummer(i))) 
-	        {
-	            BigDecimal neueMenge = dieTransaktion.ermittleGebuchteMenge(i).add(pKg);
-	            dieTransaktion.bearbeiteGebuchteMenge(i, neueMenge);
-	            return i;
-	        }
-	    }
+	public boolean istGewichtsposition(int pIndex)
+	{
+		return dieTransaktion.istGewichtsposition(pIndex);
+	}
 
-	    dieTransaktion.buchePosition(produkt);
-	    int index = dieTransaktion.ermittleGroesse() - 1;
-	    dieTransaktion.bearbeiteGebuchteMenge(index, pKg);
-	    return index;
+	public int buchePositionMitGewicht(String pEAN, BigDecimal pKg) throws SQLException
+	{
+		return dieTransaktion.bucheGewicht(derProduktSpeicher.laden(pEAN), pKg);
+	}
+	
+	public void bearbeiteGebuchteMenge(int pIndex, BigDecimal pMenge) 
+	{
+		dieTransaktion.bearbeiteGebuchteMenge(pIndex, pMenge);
 	}
 
 }

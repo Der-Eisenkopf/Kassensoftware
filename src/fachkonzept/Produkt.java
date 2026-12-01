@@ -2,6 +2,7 @@ package fachkonzept;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.SQLException;
 
 public class Produkt
 {
@@ -65,6 +66,12 @@ public class Produkt
 	public BigDecimal getBruttoPreis()
 	{
 		return bruttopreis;
+	}
+	
+	public boolean istGewichtsartikel()
+	{
+	    String einheit = getBasiseinheit();
+	    return einheit != null && einheit.trim().equalsIgnoreCase("kg");
 	}
 
 }

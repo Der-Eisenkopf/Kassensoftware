@@ -269,9 +269,9 @@ public class BenutzerschnittstelleKasse extends JFrame {
 			    zeile = dieSteuerung.buchePositionMitGewicht(ean, kg);
 			} else 
 			{
-			    dieSteuerung.buchePosition(ean);
-			    zeile = dieSteuerung.ermittleTransaktionGroesse() - 1;
+			    zeile = dieSteuerung.buchePosition(ean);
 			}
+			
 			txtSuchleiste.setText("");
 			zeigeGebuchtePositionen(zeile);
 			btnPositionMenge.setText(dieSteuerung.ermittleGebuchteMengeAlsString(zeile));
@@ -328,15 +328,32 @@ public class BenutzerschnittstelleKasse extends JFrame {
 		}
 	}
 	
-	private void geklicktMengeBearbeiten() {
-		try {
-			String neueMenge = JOptionPane.showInputDialog("Geben Sie den gewünschten Betrag in STK ein." + "\n" + "Verwenden Sie eine gültige Zahl ohne Sonderzeichen.");
-			int selectedRow = tblPositionen.getSelectedRow();
-			if (neueMenge != null && !neueMenge.equals("")) {
-				dieSteuerung.bearbeiteGebuchteMenge(selectedRow, neueMenge);
-				btnPositionMenge.setText(dieSteuerung.ermittleGebuchteMengeAlsString(selectedRow));
-				zeigeGebuchtePositionen(tblPositionen.getSelectedRow());
+	private void geklicktMengeBearbeiten() 
+	{
+		int selectedRow = tblPositionen.getSelectedRow();
+		if (selectedRow < 0) 
+		{
+			return;
+		}
+		try 
+		{
+			if (dieSteuerung.istGewichtsposition(selectedRow)) 
+			{
+				BigDecimal kg = frageGewichtAb();
+				if (kg != null) 
+				{
+					dieSteuerung.bearbeiteGebuchteMenge(selectedRow, kg);
+				}
+			} else 
+			{
+				String neueMenge = JOptionPane.showInputDialog("Geben Sie den gewünschten Betrag in STK ein." + "\n" + "Verwenden Sie eine gültige Zahl ohne Sonderzeichen.");
+				if (neueMenge != null && !neueMenge.equals("")) 
+				{
+					dieSteuerung.bearbeiteGebuchteMenge(selectedRow, neueMenge);
+				}
 			}
+			zeigeGebuchtePositionen(selectedRow);
+			btnPositionMenge.setText(dieSteuerung.ermittleGebuchteMengeAlsString(selectedRow));
 			zeigeGesamtbetrag();
 			zeigeGezahltUndRueckgeld();
 		}
@@ -350,7 +367,6 @@ public class BenutzerschnittstelleKasse extends JFrame {
 	private void aktualisiereMengenButtons(int pZeile) 
 	{
 	    boolean stueckArtikel = !dieSteuerung.istGewichtsposition(pZeile);
-	    btnPositionMenge.setEnabled(stueckArtikel); 
 	    btnPositionMengeMinus.setEnabled(stueckArtikel);
 	    btnPositionMengePlus.setEnabled(stueckArtikel);
 	}
@@ -367,7 +383,7 @@ public class BenutzerschnittstelleKasse extends JFrame {
 			}
 		}
 		catch (Exception ex) {
-			zeigeWarnmeldung("Nur noch " + dieSteuerung.ermittleRueckgeldAlsStringOhneMinus() + " fällig.");
+			zeigeWarnmeldung(ex.getMessage());
 		}
 	}
 	
