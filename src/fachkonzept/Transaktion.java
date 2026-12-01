@@ -36,22 +36,17 @@ public class Transaktion {
 		setzeZurueck();
 	}
 	
-	public void buchePosition(Produkt pProdukt) {
-		int bereitsGebuchtePosition = -1;
-		for (int i = 0; i < ermittleGroesse(); i++) {
-			if (ermittleGebuchteProduktnummer(i).equals(pProdukt.getEAN())) {
-				bereitsGebuchtePosition = i;
-				break;
-			}
-		}
-		if (bereitsGebuchtePosition >= 0) {
-			PositionenGebucht.get(bereitsGebuchtePosition).vergroessereMenge();
+	public int buchePosition(Produkt pProdukt) {
+		int index = findePosition(pProdukt);
+		if (index >= 0) {
+			PositionenGebucht.get(index).vergroessereMenge();
 		}
 		else {
 			PositionenGebucht.add(new Position(pProdukt));
+			index = PositionenGebucht.size() - 1;
 		}
-		
 		berechneGesamtbetrag();
+		return index;
 	}
 	
 	public void storniereGebuchtePosition(int pIndex) {
@@ -146,6 +141,41 @@ public class Transaktion {
 	
 	public boolean genugGezahlt() {
 		return gezahlt.compareTo(gesamtbetrag) >= 0;
+	}
+	
+	public int bucheGewicht(Produkt pProdukt, BigDecimal pKg) 
+	{
+		int index = findePosition(pProdukt);
+		if (index >= 0) 
+		{
+			Position position = PositionenGebucht.get(index);
+			position.bearbeiteMenge(position.ermittleMenge().add(pKg));
+		}
+		else {
+			Position position = new Position(pProdukt);
+			position.bearbeiteMenge(pKg);
+			PositionenGebucht.add(position);
+			index = PositionenGebucht.size() - 1;
+		}
+		berechneGesamtbetrag();
+		return index;
+	}
+
+	public boolean istGewichtsposition(int pIndex) 
+	{
+		return PositionenGebucht.get(pIndex).ermittleProdukt().istGewichtsartikel();
+	}
+
+	private int findePosition(Produkt pProdukt) 
+	{
+		for (int i = 0; i < ermittleGroesse(); i++) 
+		{
+			if (ermittleGebuchteProduktnummer(i).equals(pProdukt.getEAN())) 
+			{
+				return i;
+			}
+		}
+		return -1;
 	}
 	
 }

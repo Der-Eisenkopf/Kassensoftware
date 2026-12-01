@@ -6,13 +6,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class Waage 
 {
-    private static final Pattern WEIGHT = Pattern.compile("\"weight\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
-
     private final URI uri;
     private final HttpClient client;
 
@@ -26,18 +24,24 @@ public class Waage
     {
         HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(2)).GET().build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        
+
         if (response.statusCode() != 200)
         {
             throw new IOException("Waage antwortet mit HTTP " + response.statusCode());
         }
-        
-        Matcher mGewicht = WEIGHT.matcher(response.body());
-        if (!mGewicht.find()) 
+
+        try
         {
-            throw new IOException("Kein Gewicht in Antwort der Waage.");
+            JSONObject json = new JSONObject(response.body());
+            if (!json.has("weight") || json.isNull("weight"))
+            {
+                throw new IOException("Die Waage schickt kein Gewicht.");
+            }
+            return json.getDouble("weight") / 1000.0;
         }
-        
-        return Double.parseDouble(mGewicht.group(1)) / 1000.0;
+        catch (JSONException e)
+        {
+            throw new IOException("Antwort der Waage nicht lesbar: " + e.getMessage(), e);
+        }
     }
 }
