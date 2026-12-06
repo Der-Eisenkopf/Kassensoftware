@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
@@ -14,6 +15,7 @@ import java.util.Properties;
 import fachkonzept.Transaktion;
 import fachkonzept.Waage;
 import fachkonzept.Geldschublade;
+import fachkonzept.Produkt;
 import datenspeicherung.db.ProduktSpeicher;
 
 
@@ -26,6 +28,7 @@ public class Steuerung {
 	private final Geldschublade geldschublade;
 	private static final String WAAGE_PFAD = "/uc3/getlifeweight";
 	private final Waage waage;
+	private ArrayList<Produkt> ProdukteNachBezeichnung;
 	
 	public Steuerung() throws IOException
 	{
@@ -108,6 +111,38 @@ public class Steuerung {
 		
 	public int buchePosition(String pEAN) throws SQLException {
 		return dieTransaktion.buchePosition(derProduktSpeicher.laden(pEAN));
+	}
+	public int buchePositionNachBezeichnung(int pIndex) {
+		return dieTransaktion.buchePosition(ProdukteNachBezeichnung.get(pIndex));
+	}
+	public int buchePositionMitGewicht(String pEAN, BigDecimal pKg) throws SQLException
+	{
+		return dieTransaktion.bucheGewicht(derProduktSpeicher.laden(pEAN), pKg);
+	}
+	public int buchePositionMitGewichtNachBezeichnung(int pIndex, BigDecimal pKg) {
+		return dieTransaktion.bucheGewicht(ProdukteNachBezeichnung.get(pIndex), pKg);
+	}
+	
+	public void aktualisiereProdukteNachBezeichnung(String pBezeichnung) {
+		try {
+			ProdukteNachBezeichnung = new ArrayList<Produkt>(derProduktSpeicher.ladeNachBezeichnung(pBezeichnung));
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+	
+	public int ermittleAnzahlProdukteNachBezeichnung() {
+		return ProdukteNachBezeichnung.size();
+	}
+	
+	public Object[] ermittleProduktNachBezeichnungAlsTabellenzeile(int pIndex) {
+		return new Object[] {
+			ProdukteNachBezeichnung.get(pIndex).getEAN(),
+			ProdukteNachBezeichnung.get(pIndex).getBezeichnung(),
+			format.format(ProdukteNachBezeichnung.get(pIndex).getNettoPreis()) + " € pro " + ProdukteNachBezeichnung.get(pIndex).getBasiseinheit(),
+			ProdukteNachBezeichnung.get(pIndex).getUmsatzsteuersatz() + " %"
+		};
 	}
 	
 	public void storniereGebuchtePosition(int pIndex) {
@@ -216,21 +251,21 @@ public class Steuerung {
 	    }
 	    return BigDecimal.valueOf(kg).setScale(3, RoundingMode.HALF_UP);
 	}
-
+	
 	public boolean istGewichtsartikel(String pEAN) throws SQLException
 	{
 		return derProduktSpeicher.laden(pEAN).istGewichtsartikel();
+	}
+	public boolean istGewichtsartikel(int pIndex) throws SQLException
+	{
+		return ProdukteNachBezeichnung.get(pIndex).istGewichtsartikel();
 	}
 
 	public boolean istGewichtsposition(int pIndex)
 	{
 		return dieTransaktion.istGewichtsposition(pIndex);
 	}
-
-	public int buchePositionMitGewicht(String pEAN, BigDecimal pKg) throws SQLException
-	{
-		return dieTransaktion.bucheGewicht(derProduktSpeicher.laden(pEAN), pKg);
-	}
+	
 	
 	public void bearbeiteGebuchteMenge(int pIndex, BigDecimal pMenge) 
 	{
