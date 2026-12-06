@@ -1,6 +1,7 @@
 package datenspeicherung.db;
 
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -21,11 +22,16 @@ public class ProduktSpeicher
 	private final String benutzer;
 	private final String passwort;
 
-	public ProduktSpeicher()
+	public ProduktSpeicher() throws FileNotFoundException, IOException
 	{
-		url = "jdbc:mariadb://localhost:3307/kassensystemdb";
-		benutzer = "root";
-		passwort = "";
+		Properties dbProperties = new Properties();
+		try (FileInputStream in = new FileInputStream(KONFIG_DATEI))
+		{
+			dbProperties.load(in);
+		}
+		url = dbProperties.getProperty("url");
+		benutzer = dbProperties.getProperty("user");
+		passwort = dbProperties.getProperty("password");
 	}
 
 	private Connection verbinden() throws SQLException
@@ -57,6 +63,22 @@ public class ProduktSpeicher
 				}
 			}
 		}
+	}
+	
+	public List<Produkt> ladeNachBezeichnung(String pBezeichnung) throws SQLException
+	{
+		String sql = "SELECT EAN, bezeichnung, nettopreis, basiseinheit, umsatzsteuersatz FROM produkt WHERE bezeichnung LIKE ? ORDER BY bezeichnung";
+		List<Produkt> liste = new ArrayList<>();
+		try (Connection con = verbinden(); PreparedStatement ps = con.prepareStatement(sql))
+		{
+			ps.setString(1, pBezeichnung + "%");
+			ResultSet rs = ps.executeQuery();
+			while (rs.next())
+			{
+				liste.add(zeile(rs));
+			}
+		}
+		return liste;
 	}
 
 	private Produkt zeile(ResultSet rs) throws SQLException
