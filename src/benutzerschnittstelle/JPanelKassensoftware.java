@@ -131,6 +131,16 @@ public abstract class JPanelKassensoftware extends JPanel {
     
     protected abstract void geklicktEingabetaste();
     
+    protected void waehleZeile(int pZeile) 
+    {
+    	if (pZeile < 0 || pZeile >= tblTabelle.getRowCount()) 
+    	{
+    		return;
+    	}
+    	tblTabelle.setRowSelectionInterval(pZeile, pZeile);
+    	tblTabelle.scrollRectToVisible(tblTabelle.getCellRect(pZeile, 0, true));
+    }
+    
     protected void wechsleTabellenzeile(boolean pNachOben) {
 		int selectedRow = tblTabelle.getSelectedRow();
 		int newSelectedRow;
@@ -148,7 +158,7 @@ public abstract class JPanelKassensoftware extends JPanel {
 					newSelectedRow = 0;
 				}
 			}
-			tblTabelle.setRowSelectionInterval(newSelectedRow, newSelectedRow);
+			waehleZeile(newSelectedRow);
 		}
 	}
 	
