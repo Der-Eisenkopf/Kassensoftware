@@ -118,6 +118,9 @@ public class JPanelKasse extends JPanelKassensoftware {
                 if (selectedRow != -1) {
                 	btnPositionMenge.setText(dieSteuerung.ermittleGebuchteMengeAlsString(selectedRow));
                 }
+                boolean stueckartikel = selectedRow >= 0 && !dieSteuerung.istGewichtsposition(selectedRow);
+                btnPositionMengeMinus.setEnabled(stueckartikel);
+                btnPositionMengePlus.setEnabled(stueckartikel);
             }
             txtSuchleiste.requestFocusInWindow();
         });
@@ -176,10 +179,7 @@ public class JPanelKasse extends JPanelKassensoftware {
 			for (int i = 0; i < dieSteuerung.ermittleTransaktionGroesse(); i++) {
 				mdlDefaultTableModel.addRow(dieSteuerung.ermittleGebuchtePositiondatenAlsTabellenzeile(i));
 			}
-			if (pZeileZumAuswaehlen >= 0) {
-				btnPositionMenge.setText(dieSteuerung.ermittleGebuchteMengeAlsString(pZeileZumAuswaehlen));
-				tblTabelle.setRowSelectionInterval(pZeileZumAuswaehlen, pZeileZumAuswaehlen);
-			}
+			waehleZeile(pZeileZumAuswaehlen);
 		}
 		else  {
 			schalteSichtbarkeitUm(false);
