@@ -1,15 +1,21 @@
 package fachkonzept;
 
-import java.io.IOException;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Locale;
+
+import com.lowagie.text.Document;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.PageSize;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.pdf.PdfWriter;
 
 public class Bon {
 	
@@ -42,16 +48,16 @@ public class Bon {
 	             + zeitpunkt.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));
 
 	    String strich = "";
-	    for (int i = 0; i < 75; i++) {
+	    for (int i = 0; i < 90; i++) {
 	        strich += "-";
 	    }
 
-	    // 11+22+10+12+9+11 = 75
-	    String zeilenformat = "%-11s%-22s%10s%12s%9s%11s";
+	    // 11+22+10+12+9+11 = 90
+	    String zeilenformat = "%-13s%-27s%12s%14s%11s%13s";
 
 	    hauptbereich = String.format(zeilenformat,
 	            "Menge", "Produkt", "Netto", "Steuersatz", "Steuer", "Brutto");
-	    hauptbereich += "\n" + strich;
+	    
 
 	    for (int i = 0; i < dieTransaktion.ermittleGroesse(); i++) {
 
@@ -80,8 +86,6 @@ public class Bon {
 	                formatMitCent.format(steuer) + " €",
 	                formatMitCent.format(brutto) + " €");
 	    }
-
-	    hauptbereich += "\n" + strich;
 
 	    hauptbereich += "\n\n" + "Zu zahlen: " + format.format(dieTransaktion.ermittleGesamtbetrag()) + " €";
 	    hauptbereich += "\n" + "Gegeben: " + format.format(dieTransaktion.ermittleGezahlt()) + " €";
@@ -118,7 +122,6 @@ public class Bon {
 	    //2: Tabelle aufbauen
 	    String zeilenformat = "%-12s%17s%17s%17s";
 	    String text = String.format(zeilenformat, "Steuersatz", "Netto", "Steuer", "Brutto");
-	    text += "\n" + pStrich;
 
 	    BigDecimal summeNetto = BigDecimal.ZERO;
 	    BigDecimal summeSteuer = BigDecimal.ZERO;
@@ -143,13 +146,6 @@ public class Bon {
 	                formatMitCent.format(brutto) + " €");
 	    }
 
-	    //3: Summenzeile
-	    text += "\n" + pStrich;
-	    text += "\n" + String.format(zeilenformat, "Summe",
-	            formatMitCent.format(summeNetto) + " €",
-	            formatMitCent.format(summeSteuer) + " €",
-	            formatMitCent.format(summeBrutto) + " €");
-
 	    return text;
 	}
 	
@@ -164,23 +160,55 @@ public class Bon {
 		return -1;
 	}
 	
-    public void drucke() {
-		
-		Path directory = Path.of("bons");
-        String contents = header + "\n\n" + hauptbereich + "\n\n" + steueruebersicht + "\n\n" + footer;
 
-        try {
-            Files.createDirectories(directory);
+public void drucke() {
 
-            Path filePath = directory.resolve(dateiname);
-            Files.writeString(filePath, contents);
+    String contents = header + "\n\n"
+            + hauptbereich + "\n\n"
+            + steueruebersicht + "\n\n"
+            + footer;
 
-            System.out.println("Bon gespeichert unter: " + filePath);
+    try {
+        speichereAlsPdf("bons", dateiname, contents);
 
-        } catch (IOException e) {
-            e.printStackTrace();
+        System.out.println("Bon als PDF gespeichert unter: bons/" 
+                + dateiname + ".pdf");
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+
+public void speichereAlsPdf(String ordner, String dateiname, String text) 
+        throws Exception {
+
+    new File(ordner).mkdirs();
+
+    Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
+
+    try {
+        PdfWriter.getInstance(
+                doc,
+                new FileOutputStream(
+                        new File(ordner, dateiname + ".pdf")
+                )
+        );
+
+        doc.open();
+
+        Font font = FontFactory.getFont(
+                FontFactory.COURIER,
+                9
+        );
+
+        doc.add(new Paragraph(text, font));
+
+    } finally {
+        if (doc.isOpen()) {
+            doc.close();
         }
-		
-	}
+    }
+}
+
     
 }
