@@ -73,6 +73,7 @@ public abstract class JPanelKassensoftware extends JPanel {
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+			JOptionPane.showMessageDialog(null, e.getMessage(), "Kassensystem – Startfehler", JOptionPane.ERROR_MESSAGE);
 		}
 		
 	}

@@ -1,5 +1,6 @@
 package fachkonzept;
 
+import java.awt.print.PrinterException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList; 
@@ -25,14 +26,12 @@ public class Transaktion {
 		PositionenGebucht = new ArrayList<Position>();
 	}
 	
-	public void schliesseAb() {
+	public void schliesseAb(String pDrucker) throws PrinterException {
 		if (!genugGezahlt()) {
-			throw new IllegalArgumentException(
-			        "Diebstahl wird hier nicht toleriert."
-			    );
+			throw new IllegalArgumentException("Diebstahl wird hier nicht toleriert.");
 		}
 		Bon derBon = new Bon(this);
-		derBon.drucke();
+		derBon.drucke(pDrucker);
 		setzeZurueck();
 	}
 	
