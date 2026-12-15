@@ -11,6 +11,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 
 import steuerung.Steuerung;
 
@@ -25,8 +26,11 @@ public class JPanelKasse extends JPanelKassensoftware {
 	private JButton btnPositionStornieren;
 	
 	private JLabel lblGesamtbetrag;
+	private JLabel lblGesamtbetragWert;
 	private JLabel lblGezahlt;
+	private JLabel lblGezahltWert;
 	private JLabel lblRueckgeld;
+	private JLabel lblRueckgeldWert;
 	
 	private JButton btnTransaktionZuruecksetzen;
 	private JButton btnZahlungErfassen;
@@ -54,7 +58,7 @@ public class JPanelKasse extends JPanelKassensoftware {
 				"Menge",
 				"Betrag"
 				};
-		Integer[] spaltenBreiten = {114, 198, 127, 40, 50, 71};
+		Integer[] spaltenBreiten = {114, 158, 127, 40, 70, 91};
 		setTabelle(spalten, spaltenBreiten, 600);
 		
 		lblPositionKontrolle = new JLabel("Ausgewählte Position:");
@@ -62,43 +66,58 @@ public class JPanelKasse extends JPanelKassensoftware {
 		this.add(lblPositionKontrolle);
 		
 		btnPositionMengeMinus = new JButton("-");
-		btnPositionMengeMinus.setBounds(685, 120, 45, 30);
+		btnPositionMengeMinus.setBounds(685, 120, 45, btnHoehe);
 		this.add(btnPositionMengeMinus);
 		
 		btnPositionMenge = new JButton("9999.999");
-		btnPositionMenge.setBounds(730, 120, 115, 30);
+		btnPositionMenge.setBounds(730, 120, 115, btnHoehe);
 		this.add(btnPositionMenge);
 		
 		btnPositionMengePlus = new JButton("+");
-		btnPositionMengePlus.setBounds(845, 120, 45, 30);
+		btnPositionMengePlus.setBounds(845, 120, 45, btnHoehe);
 		this.add(btnPositionMengePlus);
 		
 		btnPositionStornieren = new JButton("Stornieren");
-		btnPositionStornieren.setBounds(685, 150, 205, 30);
+		btnPositionStornieren.setBounds(685, 150, 205, btnHoehe);
 		this.add(btnPositionStornieren);
 		
-		lblGesamtbetrag = new JLabel("Gesamtbetrag: 9999,99 €");
-        lblGesamtbetrag.setBounds(690, 190, 260, 30);
+		lblGesamtbetrag = new JLabel("Gesamtbetrag:");
+        lblGesamtbetrag.setBounds(530, 350, 260, btnHoehe);
+        lblGesamtbetrag.setHorizontalAlignment(SwingConstants.RIGHT);
         this.add(lblGesamtbetrag);
+        lblGesamtbetragWert = new JLabel("9999,99 €");
+        lblGesamtbetragWert.setBounds(700, 350, 170, btnHoehe);
+        lblGesamtbetragWert.setHorizontalAlignment(SwingConstants.RIGHT);
+        this.add(lblGesamtbetragWert);
         
-        lblGezahlt = new JLabel("Gezahlt: 9999,99 €");
-        lblGezahlt.setBounds(690, 320, 260, 30);
+        lblGezahlt = new JLabel("Gezahlt:");
+        lblGezahlt.setBounds(530, 370, 260, btnHoehe);
+        lblGezahlt.setHorizontalAlignment(SwingConstants.RIGHT);
         this.add(lblGezahlt);
+        lblGezahltWert = new JLabel("9999,99 €");
+        lblGezahltWert.setBounds(700, 370, 170, btnHoehe);
+        lblGezahltWert.setHorizontalAlignment(SwingConstants.RIGHT);
+        this.add(lblGezahltWert);
         
-        lblRueckgeld = new JLabel("Rückgeld: 9999,99 €");
-        lblRueckgeld.setBounds(690, 340, 260, 30);
+        lblRueckgeld = new JLabel("Rückgeld:");
+        lblRueckgeld.setBounds(530, 390, 260, 30);
+        lblRueckgeld.setHorizontalAlignment(SwingConstants.RIGHT);
         this.add(lblRueckgeld);
-		
+        lblRueckgeldWert = new JLabel("9999,99 €");
+        lblRueckgeldWert.setBounds(700, 390, 170, btnHoehe);
+        lblRueckgeldWert.setHorizontalAlignment(SwingConstants.RIGHT);
+        this.add(lblRueckgeldWert);
+        
 		btnTransaktionZuruecksetzen = new JButton("Transaktion zurücksetzen");
-        btnTransaktionZuruecksetzen.setBounds(685, 220, 205, 30);
+        btnTransaktionZuruecksetzen.setBounds(685, 220, 205, btnHoehe);
         this.add(btnTransaktionZuruecksetzen);
         
         btnZahlungErfassen = new JButton("Zahlung erfassen");
-        btnZahlungErfassen.setBounds(685, 295, 205, 30);
+        btnZahlungErfassen.setBounds(685, 250, 205, btnHoehe);
         this.add(btnZahlungErfassen);
         
         btnTransaktionAbschliessen = new JButton("Transaktion abschließen");
-        btnTransaktionAbschliessen.setBounds(685, 410, 205, 35);
+        btnTransaktionAbschliessen.setBounds(685, 280, 205, btnHoehe);
         this.add(btnTransaktionAbschliessen);
 	}
 	
@@ -198,8 +217,11 @@ public class JPanelKasse extends JPanelKassensoftware {
 		btnPositionStornieren.setVisible(angezeigt);
 		lblPositionKontrolle.setVisible(angezeigt);
 		lblGesamtbetrag.setVisible(angezeigt);
+		lblGesamtbetragWert.setVisible(angezeigt);
 		lblGezahlt.setVisible(angezeigt);
+		lblGezahltWert.setVisible(angezeigt);
 		lblRueckgeld.setVisible(angezeigt);
+		lblRueckgeldWert.setVisible(angezeigt);
 		btnTransaktionZuruecksetzen.setVisible(angezeigt);
 		btnZahlungErfassen.setVisible(angezeigt);
 		btnTransaktionAbschliessen.setVisible(angezeigt);
@@ -323,18 +345,20 @@ public class JPanelKasse extends JPanelKassensoftware {
 	}
 	
 	private void zeigeGesamtbetrag() {
-		lblGesamtbetrag.setText("Gesamtbetrag: " + dieSteuerung.ermittleGesamtbetragAlsString());
+		lblGesamtbetragWert.setText(dieSteuerung.ermittleGesamtbetragAlsString());
 	}
 	
 	private void zeigeGezahltUndRueckgeld() {
-		lblGezahlt.setText("Gezahlt: " + dieSteuerung.ermittleGezahltAlsString());
+		lblGezahltWert.setText(dieSteuerung.ermittleGezahltAlsString());
+		lblRueckgeldWert.setText(dieSteuerung.ermittleRueckgeldAlsStringOhneMinus());
 		
 		String rueckgeldLabel = "Rückgeld: ";
-		if (!dieSteuerung.genugGezahlt()) {
-			rueckgeldLabel = "Fällig: ";
+		if (dieSteuerung.genugGezahlt()) {
+			lblRueckgeld.setText("Rückgeld:");
 		}
-		String rueckgeld = rueckgeldLabel + dieSteuerung.ermittleRueckgeldAlsStringOhneMinus();
-		lblRueckgeld.setText(rueckgeld);
+		else {
+			lblRueckgeld.setText("Fällig:");
+		}
 	}
 
 }
