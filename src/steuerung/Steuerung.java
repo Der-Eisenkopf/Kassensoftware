@@ -23,6 +23,8 @@ public class Steuerung {
 	
 	private static final String KASSEN_KONFIG = "kasse.properties";
 	private static NumberFormat format = NumberFormat.getNumberInstance(Locale.GERMANY);
+	private static NumberFormat formatGeld = NumberFormat.getCurrencyInstance(Locale.GERMANY);
+	private static NumberFormat formatKilo = NumberFormat.getNumberInstance(Locale.GERMANY);
 	private Transaktion dieTransaktion;
 	private ProduktSpeicher derProduktSpeicher;
 	private final Geldschublade geldschublade;
@@ -37,6 +39,8 @@ public class Steuerung {
 		derProduktSpeicher = new ProduktSpeicher();
 		geldschublade = erzeugeGeldschublade(konfig);
 		waage = erzeugeWaage(konfig);
+		
+		formatKilo.setMinimumFractionDigits(3);
 	}
 
 	private static Geldschublade erzeugeGeldschublade(Properties props) throws IOException
@@ -202,15 +206,15 @@ public class Steuerung {
 	}
     
     public String ermittleGesamtbetragAlsString() {
-    	return format.format(dieTransaktion.ermittleGesamtbetrag()) + " €";
+    	return formatGeld.format(dieTransaktion.ermittleGesamtbetrag());
     }
     
     public String ermittleGezahltAlsString() {
-    	return format.format(dieTransaktion.ermittleGezahlt()) + " €";
+    	return formatGeld.format(dieTransaktion.ermittleGezahlt());
     }
     
     public String ermittleRueckgeldAlsStringOhneMinus() {
-    	return format.format(dieTransaktion.ermittleRueckgeld().abs()) + " €";
+    	return formatGeld.format(dieTransaktion.ermittleRueckgeld().abs());
     }
     
     public boolean genugGezahlt() {
@@ -218,7 +222,12 @@ public class Steuerung {
     }
     
     public String ermittleGebuchteMengeAlsString(int pIndex) {
-    	return format.format(dieTransaktion.ermittleGebuchteMenge(pIndex)) + " " + dieTransaktion.ermittleGebuchteEinheit(pIndex);
+    	if (dieTransaktion.istGewichtsposition(pIndex)) {
+    		return formatKilo.format(dieTransaktion.ermittleGebuchteMenge(pIndex)) + " " + dieTransaktion.ermittleGebuchteEinheit(pIndex);
+    	}
+    	else {
+    		return format.format(dieTransaktion.ermittleGebuchteMenge(pIndex)) + " " + dieTransaktion.ermittleGebuchteEinheit(pIndex);
+    	}
     }
 	
 	public Object[] ermittleGebuchtePositiondatenAlsTabellenzeile(int pIndex) {

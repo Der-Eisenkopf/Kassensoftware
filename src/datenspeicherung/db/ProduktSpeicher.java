@@ -71,7 +71,7 @@ public class ProduktSpeicher
 		List<Produkt> liste = new ArrayList<>();
 		try (Connection con = verbinden(); PreparedStatement ps = con.prepareStatement(sql))
 		{
-			ps.setString(1, pBezeichnung + "%");
+			ps.setString(1, "%" + pBezeichnung + "%");
 			ResultSet rs = ps.executeQuery();
 			while (rs.next())
 			{
