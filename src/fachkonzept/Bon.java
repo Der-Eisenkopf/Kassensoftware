@@ -1,5 +1,8 @@
 package fachkonzept;
 
+import java.awt.print.Printable;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
@@ -9,6 +12,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Locale;
+
+import javax.print.PrintService;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.Font;
@@ -87,14 +92,19 @@ public class Bon {
 	                formatMitCent.format(brutto) + " €");
 	    }
 
-	    hauptbereich += "\n\n" + "Zu zahlen: " + format.format(dieTransaktion.ermittleGesamtbetrag()) + " €";
-	    hauptbereich += "\n" + "Gegeben: " + format.format(dieTransaktion.ermittleGezahlt()) + " €";
-	    hauptbereich += "\n" + "Zurück: " + format.format(dieTransaktion.ermittleRueckgeld()) + " €";
+	    String summenformat = "%-70s%-10s%11s";
+
+	    hauptbereich += "\n\n" + String.format(summenformat, "", "Zu zahlen:",
+	    		formatMitCent.format(dieTransaktion.ermittleGesamtbetrag()) + " €");
+
+	    hauptbereich += "\n" + String.format(summenformat, "", "Gegeben:",
+	    		formatMitCent.format(dieTransaktion.ermittleGezahlt()) + " €");
+
+	    hauptbereich += "\n" + String.format(summenformat, "", "Zurück:",
+	    		formatMitCent.format(dieTransaktion.ermittleRueckgeld()) + " €");
 
 	    steueruebersicht = erzeugeSteueruebersicht(strich);
-
 	    footer = "Alle Beträge in EUR.\n*** Vielen Dank für Ihren Einkauf! ***";
-
 	    dateiname = "bon_" + zeitpunkt.format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 	}
 	
@@ -139,7 +149,7 @@ public class Bon {
 	        summeSteuer = summeSteuer.add(steuer);
 	        summeBrutto = summeBrutto.add(brutto);
 
-	        String satzText = format.format(steuersatz) + " %";
+	        String satzText = formatMitCent.format(steuersatz) + " %";
 	        text += "\n" + String.format(zeilenformat, satzText,
 	                formatMitCent.format(netto) + " €",
 	                formatMitCent.format(steuer) + " €",
@@ -161,54 +171,72 @@ public class Bon {
 	}
 	
 
-public void drucke() {
+	public void drucke(String pDrucker) throws PrinterException {
 
-    String contents = header + "\n\n"
-            + hauptbereich + "\n\n"
-            + steueruebersicht + "\n\n"
-            + footer;
+	    String contents = header + "\n\n"
+	            + hauptbereich + "\n\n"
+	            + steueruebersicht + "\n\n"
+	            + footer;
 
-    try {
-        speichereAlsPdf("bons", dateiname, contents);
+	    try {
+	        speichereAlsPdf("bons", dateiname, contents);
+	        System.out.println("Bon als PDF gespeichert unter: bons/" + dateiname + ".pdf");
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
 
-        System.out.println("Bon als PDF gespeichert unter: bons/" 
-                + dateiname + ".pdf");
+	    if (!pDrucker.isEmpty()) {
+	        druckeText(contents, pDrucker);
+	    }
+	}
 
-    } catch (Exception e) {
-        e.printStackTrace();
-    }
-}
+	private void druckeText(String pText, String pDrucker) throws PrinterException {
+	    PrinterJob job = PrinterJob.getPrinterJob();
+	    job.setPrintService(findeDrucker(pDrucker));
+	    job.setJobName(dateiname);
+	    job.setPrintable((g, seitenformat, seite) -> {
+	        if (seite > 0) {
+	            return Printable.NO_SUCH_PAGE;
+	        }
+	        g.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 8));
+	        int x = (int) seitenformat.getImageableX();
+	        int y = (int) seitenformat.getImageableY() + 10;
+	        for (String zeile : pText.split("\n")) {
+	            g.drawString(zeile, x, y);
+	            y += 10;
+	        }
+	        return Printable.PAGE_EXISTS;
+	    });
+	    job.print();
+	}
 
-public void speichereAlsPdf(String ordner, String dateiname, String text) 
-        throws Exception {
+	private static PrintService findeDrucker(String pName) throws PrinterException {
+	    for (PrintService drucker : PrinterJob.lookupPrintServices()) {
+	        if (drucker.getName().equalsIgnoreCase(pName)) {
+	            return drucker;
+	        }
+	    }
+	    throw new PrinterException("Bondrucker \"" + pName + "\" nicht gefunden. Name in kasse.properties prüfen.");
+	}
 
-    new File(ordner).mkdirs();
-
-    Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
-
-    try {
-        PdfWriter.getInstance(
-                doc,
-                new FileOutputStream(
-                        new File(ordner, dateiname + ".pdf")
-                )
-        );
-
-        doc.open();
-
-        Font font = FontFactory.getFont(
-                FontFactory.COURIER,
-                9
-        );
-
-        doc.add(new Paragraph(text, font));
-
-    } finally {
-        if (doc.isOpen()) {
-            doc.close();
-        }
-    }
-}
+	public void speichereAlsPdf(String ordner, String dateiname, String text) 
+	        throws Exception {
+	
+	    new File(ordner).mkdirs();
+	    Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
+	
+	    try {
+	        PdfWriter.getInstance(doc,new FileOutputStream(new File(ordner, dateiname + ".pdf")));
+	        doc.open();
+	        Font font = FontFactory.getFont(FontFactory.COURIER,9);
+	        doc.add(new Paragraph(text, font));
+	
+	    } finally {
+	        if (doc.isOpen()) {
+	            doc.close();
+	        }
+	    }
+	}
 
     
 }
