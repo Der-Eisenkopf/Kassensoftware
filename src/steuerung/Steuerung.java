@@ -1,4 +1,5 @@
 package steuerung;
+import java.awt.print.PrinterException;
 import java.io.FileInputStream;
 import java.math.RoundingMode;
 import java.io.IOException;
@@ -29,6 +30,7 @@ public class Steuerung {
 	private static final String WAAGE_PFAD = "/uc3/getlifeweight";
 	private final Waage waage;
 	private ArrayList<Produkt> ProdukteNachBezeichnung;
+	private final String bonDrucker;
 	
 	public Steuerung() throws IOException
 	{
@@ -37,6 +39,7 @@ public class Steuerung {
 		derProduktSpeicher = new ProduktSpeicher();
 		geldschublade = erzeugeGeldschublade(konfig);
 		waage = erzeugeWaage(konfig);
+		bonDrucker = konfig.getProperty("bon.drucker", "").trim();
 	}
 
 	private static Geldschublade erzeugeGeldschublade(Properties props) throws IOException
@@ -192,13 +195,13 @@ public class Steuerung {
 		dieTransaktion.setzeZurueck();
 	}
 	
-	public void schliesseTransaktionAb() 
+	public void schliesseTransaktionAb() throws PrinterException
 	{
-		if (!dieTransaktion.genugGezahlt()) 
+		if (!dieTransaktion.genugGezahlt())
 		{
 			throw new IllegalStateException("Nur noch " + ermittleRueckgeldAlsStringOhneMinus() + " fällig.");
 		}
-		dieTransaktion.schliesseAb();
+		dieTransaktion.schliesseAb(bonDrucker);
 	}
     
     public String ermittleGesamtbetragAlsString() {

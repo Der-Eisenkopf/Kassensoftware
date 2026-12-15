@@ -279,11 +279,12 @@ public class JPanelKasse extends JPanelKassensoftware {
 			{
 				dieSteuerung.schliesseTransaktionAb();
 				zeigeTabelle(-1);
-				zeigeKurzmeldung("Die Transaktion erfolgreich abgeschlossen.");
+				zeigeKurzmeldung("Die Transaktion wurde erfolgreich abgeschlossen.");
 			}
 		}
 		catch (Exception ex) {
-			zeigeWarnmeldung("Nur noch " + dieSteuerung.ermittleRueckgeldAlsStringOhneMinus() + " fällig.");
+			ex.printStackTrace();
+			zeigeWarnmeldung(ex.getMessage());
 		}
 	}
 	
